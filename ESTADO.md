@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Arquivo de retomada: quem abrir isto (pessoa ou assistente) entende onde a
-coisa parou sem precisar reler o histórico. Atualizado em **25/11/2026**.
+coisa parou sem precisar reler o histórico. Atualizado em **29/11/2026**.
 
 ---
 
@@ -26,10 +26,10 @@ lógica; a maquete virtual do administrador mostra os mesmos registros com
 carros andando num pátio desenhado (ver "Maquete virtual", abaixo).
 
 Projeto acadêmico (TCC), apresentado numa feira em **04/12/2026**. A `main`
-tem tudo. **Regras e índice foram publicados pela última vez em 15/11/2026**
-(`cbe1328`) e **o site em 18/11/2026** (23:25 UTC, 20:25 em Brasília), a
-partir da `main` `539668b` (PRs unidos até o #45); o site no ar é o build
-dessa versão. **O firmware do totem é o da `main` `539668b`, gravado em
+tem tudo. **Regras e site foram publicados pela última vez em 25/11/2026**
+(00:18 UTC, 21:18 em Brasília de 24/11), a partir da `main` `a557ae6` (PRs
+unidos até o #49); o índice é o de 15/11 (`cbe1328`), que não mudou.
+**O firmware do totem é o da `main` `539668b`, gravado em
 18/11/2026** pela COM3: a placa estava com outro firmware de testes (GhostESP),
 copiado antes para `Documents\ParaAi-backups` no PC e apagado por inteiro
 antes da gravação. O totem usa o acesso fixo do `Credenciais.h`, conectou no
@@ -38,12 +38,17 @@ checklist físico (`firmware/README.md`) seguem pendentes. Também em 18/11,
 todas as conferências automáticas passaram com a `main` `539668b`: site (30
 testes e build), regras (123), fluxo completo (8, no computador e no
 celular), firmware (lógica e 43 telas) e a demonstração sem internet. Os
-comandos e o roteiro da feira estão em `docs/apresentacao.md`.
+comandos e o roteiro da feira estão em `docs/apresentacao.md`. Em 29/11, com
+a `main` `a557ae6`, passaram de novo: site (30 e build), regras (125), fluxo
+completo (10, com o totem reserva), axe sem erro em todas as telas e papéis
+nos dois temas, e o botão do admin liberando uma vaga ocupada sem cobrar.
 
 ## Como publicar
 
 Publicado: em 15/11/2026, regras, índice e site com os PRs #35 a #40 e #43;
-em 18/11/2026, só o site, com o #44 e o #45 (as regras não mudaram). O que
+em 18/11/2026, só o site, com o #44 e o #45; em 24/11/2026, só o site, com o
+#48 (totem reserva); em 25/11/2026, regras e site, com o #49 (botão do admin
+para tirar um carro da vaga). O que
 entrar na `main` depois disso espera a próxima publicação, que segue estes
 passos.
 
@@ -82,7 +87,7 @@ não depende de publicar (item 17).
 - Diferente do PR #42 do Lucas (aberto), que marca à mão vagas **sem** placa
   e recusa liberar vaga com estadia. Os dois não se sobrepõem; se o #42 for
   unido, só o trecho do painel do dono em `MapaVagas.jsx` não é tocado aqui.
-- Para valer no ar: publicar as regras e o site.
+- **Publicado em 25/11/2026** (regras e site da `main` `a557ae6`).
 
 ## Totem reserva no navegador (24/11/2026)
 
@@ -100,8 +105,9 @@ o resultado, com a tela sempre acesa).
   internet. O fluxo completo ganhou um teste dele (10 testes, no computador e
   no celular).
 - O passo a passo do dia está em `docs/apresentacao.md`, "Se o totem parar".
-- **Ainda não publicado:** precisa de um deploy só do site. Sem ele, o site
-  rodando no notebook (`npm --prefix web run dev`) também serve.
+- **Publicado em 24/11/2026** (só o site). Falta instalar o reserva num
+  segundo aparelho na véspera e testar entrada e saída. Sem internet no
+  local, o site rodando no notebook (`npm --prefix web run dev`) também serve.
 
 ## Instalação do totem por código (18/10/2026)
 

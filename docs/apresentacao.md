@@ -11,8 +11,10 @@ horas e quem usa é o próprio visitante. Por isso a demonstração curta é o
 centro, o mapa ao vivo fica o tempo todo numa tela e as placas usadas são as
 dos cartões de demonstração, nunca a placa de verdade do visitante.
 
-Situação em 18/11/2026: o site no ar e o firmware do totem são da `main`
-`539668b`, e todas as conferências passaram (ver
+Situação em 29/11/2026: as regras e o site no ar são da `main` `a557ae6`
+(publicados em 25/11, com o totem reserva e o botão do admin para tirar um
+carro da vaga), o firmware do totem é o da `539668b` (gravado em 18/11; as
+regras do totem não mudaram desde então) e todas as conferências passaram (ver
 [Conferência na véspera](#conferência-na-véspera)). O que ainda falta está
 marcado em cada item de "Antes do dia".
 
@@ -27,9 +29,9 @@ marcado em cada item de "Antes do dia".
    firebase deploy --only hosting
    ```
 
-   **Feito em 18/11/2026:** regras e índice de 15/11 e o site da `main`
-   `539668b`. Só publique de novo se a `main` mudar, sempre as regras antes
-   do site.
+   **Feito em 25/11/2026:** regras e site da `main` `a557ae6` (o índice é o de
+   15/11, que não mudou). Só publique de novo se a `main` mudar, sempre as
+   regras antes do site.
 
 2. **Gravar no totem o firmware da `main`** (passo a passo e volta atrás em
    [firmware/README.md](../firmware/README.md#gravar-a-versão-da-feira-e-voltar-atrás))
@@ -88,15 +90,17 @@ Um dia antes, rode tudo de novo na `main` que vai para a feira. Os testes usam
 só os emuladores e nunca tocam no Firebase de produção. As regras, o fluxo
 completo e a demonstração sem internet precisam do Java 21.
 
-| O quê | Onde e como | Resultado em 18/11/2026 |
+| O quê | Onde e como | Resultado em 29/11/2026 (`a557ae6`) |
 |---|---|---|
 | Site | `web/`: `npm ci`, `npm run lint`, `npm test` e `npm run build` | 30 testes e o build |
-| Regras | `firebase/test/`: `npm ci` e `npm test` | 123 testes |
-| Fluxo completo | `e2e/`: `npm ci`, `npx playwright install chromium` e `npm test` | 8 testes, no computador e no celular |
-| Firmware | `firmware/test/`: os comandos de [Verificação](../firmware/README.md#verificação-e-instalação-controlada) | Lógica e 43 telas |
+| Regras | `firebase/test/`: `npm ci` e `npm test` | 125 testes |
+| Fluxo completo | `e2e/`: `npm ci`, `npx playwright install chromium` e `npm test` | 10 testes, no computador e no celular, com o totem reserva |
+| Firmware | `firmware/test/`: os comandos de [Verificação](../firmware/README.md#verificação-e-instalação-controlada) | Lógica e 43 telas (18/11; o firmware não mudou) |
 | Plano B | `e2e/`: `npm run apresentacao`, depois `entrada`, `saida` e `sair` | Entrada, saída e recusa por saldo pendente |
-| Totem reserva | `/totem-reserva` no aparelho reserva: uma entrada e uma saída com a placa do cartão, olhando o mapa ao vivo | Testado nos emuladores em 24/11/2026; falta no site publicado |
-| Site no ar | As páginas públicas no celular, nos dois temas, e um endereço que não existe | Tudo certo, sem erros no console |
+| Totem reserva | `/totem-reserva` no aparelho reserva: uma entrada e uma saída com a placa do cartão, olhando o mapa ao vivo | Testado nos emuladores; publicado em 24/11, falta instalar no aparelho reserva |
+| Botão do admin | Vagas ao vivo, uma vaga ocupada, **Remover veículo da vaga** e **Liberar vaga** | Vaga livre nos dois mapas, saldo sem mudança (emuladores) |
+| Acessibilidade e telas | axe (WCAG 2.1 A e AA) em todas as telas e papéis, nos dois temas; celular e computador | Nenhum erro, sem estouro horizontal |
+| Site no ar | As páginas públicas no celular, nos dois temas, e um endereço que não existe | Conferido em 25/11, depois da publicação |
 | Totem | Serial a 115200 e `S`: Wi-Fi conectado, `estado=4` e o acesso do `Credenciais.h` | Pronto, com uma entrada |
 
 ## Checklist do dia
@@ -331,6 +335,17 @@ de mexer no código do firmware.
 atendimento e a ocupação é lógica, vinda da estadia registrada. Sem cancela,
 a saída sempre é registrada; o que o saldo não cobre fica pendente e bloqueia
 a próxima entrada.
+
+**E se a placa não tiver conta?** Entra assim mesmo: o totem cadastra a placa
+sem dono, com saldo zero. Na saída, o valor inteiro fica pendente e a tela
+mostra SAIDA COM PENDENCIA. Para pagar, a pessoa cria a conta no site, cadastra
+a mesma placa (sem dono, ela fica com essa conta) e faz uma recarga. Até lá, o
+totem recusa a próxima entrada dessa placa em qualquer pátio, e o dono vê o
+valor em "a receber".
+
+**E se o carro sair sem passar no totem?** A administração libera a vaga em
+Vagas ao vivo, com **Remover veículo da vaga**. A estadia termina sem cobrança
+e a saída fica nas movimentações como feita pela administração.
 
 **E se a internet do totem cair?** Ele não confirma nem guarda operações para
 depois. Se a conexão cai no meio de uma gravação, a tela pede para conferir o
