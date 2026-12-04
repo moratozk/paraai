@@ -98,14 +98,6 @@ export default function PainelOperador() {
     setEditando(true);
   }
 
-  function prepararDemonstracaoFatec() {
-    setNovoNome("Estacionamento FATEC");
-    setNovaTarifa(String(estacionamento?.tarifaHora ?? 5));
-    setNovasVagas("20");
-    setPublicarMapaAoSalvar(true);
-    setEditando(true);
-  }
-
   async function salvarConfig(e) {
     e.preventDefault();
     setSalvandoConfig(true);
@@ -211,12 +203,6 @@ export default function PainelOperador() {
           </p>
         </div>
         <div className="header-acoes">
-          {(estacionamento?.nome !== "Estacionamento FATEC" ||
-            Number(estacionamento?.numVagas) !== 20) && (
-            <button className="btn btn-primary btn-sm" onClick={prepararDemonstracaoFatec}>
-              Preparar demo FATEC
-            </button>
-          )}
           <button className="btn btn-outline btn-sm" onClick={abrirEdicao}>
             Ajustar estacionamento
           </button>
@@ -414,7 +400,7 @@ export default function PainelOperador() {
         </div>
       </div>
 
-      <MapaVagas vagas={vagas} nomeEstacionamento={estacionamento?.nome} />
+      <MapaVagas vagas={vagas} nomeEstacionamento={estacionamento?.nome} estId={estId} />
 
       <div className="dashboard-grid painel-graficos">
         {/* ---------- Gráfico ---------- */}

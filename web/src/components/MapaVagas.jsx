@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useConexao } from "../conexao";
+import { useToast } from "../context/ToastContext";
+import { liberarVagaAdmin } from "../services/estacionamentos";
 import { iconeAoLadoDoRotulo, obterTipoVaga } from "../utils/mapaVagas";
 import { descreverVeiculo } from "../utils/veiculo";
 import { formatarHora } from "../utils/format";
@@ -65,13 +67,17 @@ function Vaga({ vaga, selecionada, onSelecionar }) {
   );
 }
 
-// Mapa do operador. Só leitura: a ocupação é registrada pelo totem na
-// entrada e na saída da placa, e a reserva, pelo app do motorista. Marcar uma
-// vaga à mão deixaria vaga e estadia incoerentes (liberar uma vaga com carro
-// dentro travaria a saída).
-export default function MapaVagas({ vagas, nomeEstacionamento }) {
+// Mapa do operador. A ocupação é registrada pelo totem na entrada e na saída
+// da placa, e a reserva, pelo app do motorista. A única ação à mão é tirar da
+// vaga um carro que saiu sem passar pelo totem: num lote só, a estadia termina
+// sem cobrança e a vaga fica livre (o mesmo caminho da administração).
+export default function MapaVagas({ vagas, nomeEstacionamento, estId }) {
   const [vagaSelecionada, setVagaSelecionada] = useState(null);
   const semInternet = useConexao() === "sem";
+  const toast = useToast();
+  const [confirmandoSaida, setConfirmandoSaida] = useState(false);
+  const [liberando, setLiberando] = useState(false);
+  const [erroSaida, setErroSaida] = useState("");
 
   const vagaAtual = vagaSelecionada
     ? vagas.find((vaga) => vaga.id === vagaSelecionada) || null
@@ -84,6 +90,25 @@ export default function MapaVagas({ vagas, nomeEstacionamento }) {
 
   function selecionarVaga(vaga) {
     setVagaSelecionada((atual) => (atual === vaga.id ? null : vaga.id));
+    setConfirmandoSaida(false);
+    setErroSaida("");
+  }
+
+  async function liberarVaga() {
+    if (!vagaAtual?.placa || !estId) return;
+    setLiberando(true);
+    setErroSaida("");
+    try {
+      const { placa } = await liberarVagaAdmin({ estId, numero: vagaAtual.numero });
+      setConfirmandoSaida(false);
+      toast.sucesso(
+        `Vaga ${String(vagaAtual.numero).padStart(2, "0")} liberada. A saída de ${placa} ficou nas movimentações, sem cobrança.`
+      );
+    } catch (err) {
+      setErroSaida(err.message || "Não foi possível liberar a vaga.");
+    } finally {
+      setLiberando(false);
+    }
   }
 
   return (
@@ -172,6 +197,58 @@ export default function MapaVagas({ vagas, nomeEstacionamento }) {
           <p className="muted-note mapa-editor-nota">
             A ocupação é registrada pelo totem na entrada e na saída da placa.
           </p>
+          {estId && situacaoAtual === "ocupada" && vagaAtual.placa && (
+            <div className="mapa-editor-saida">
+              {confirmandoSaida ? (
+                <div
+                  className="mapa-saida-confirmar"
+                  role="alertdialog"
+                  aria-labelledby="mapa-saida-titulo"
+                  aria-describedby="mapa-saida-texto"
+                >
+                  <strong id="mapa-saida-titulo">
+                    Tirar {vagaAtual.placa} da vaga {String(vagaAtual.numero).padStart(2, "0")}?
+                  </strong>
+                  <p id="mapa-saida-texto">
+                    A estadia termina agora, sem cobrança, e a saída fica nas
+                    movimentações. Use quando o carro já saiu sem passar pelo totem.
+                  </p>
+                  {erroSaida && <p className="error-text" role="alert">{erroSaida}</p>}
+                  <div className="mapa-saida-acoes">
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      type="button"
+                      onClick={() => {
+                        setConfirmandoSaida(false);
+                        setErroSaida("");
+                      }}
+                      disabled={liberando}
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      className="btn btn-danger-solido btn-sm"
+                      type="button"
+                      onClick={liberarVaga}
+                      disabled={liberando || semInternet}
+                      autoFocus
+                    >
+                      {liberando ? "Liberando…" : "Liberar vaga"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  className="btn btn-danger btn-sm"
+                  type="button"
+                  onClick={() => setConfirmandoSaida(true)}
+                  disabled={semInternet}
+                >
+                  Remover veículo da vaga
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
