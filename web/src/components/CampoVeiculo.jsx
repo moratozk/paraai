@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   CORES_VEICULO,
   MARCAS_VEICULO,
@@ -10,10 +11,16 @@ import {
 import "./CampoVeiculo.css";
 
 // Marca, modelo e cor do carro, usados no cadastro da placa e no Perfil.
-// valor = { marca, modelo, cor }, tudo opcional. O modelo aceita qualquer nome
-// no formato do documento do carro; a lista da marca só sugere.
+// valor = { marca, modelo, cor }, tudo opcional. Com uma marca da lista, o
+// modelo é escolhido numa lista; "Outro modelo" abre o campo de texto, que
+// aceita qualquer nome no formato do documento do carro.
+const OUTRO_MODELO = "__outro";
+
 export default function CampoVeiculo({ id, valor, onValor, desabilitado = false }) {
   const modelos = modelosDaMarca(valor.marca);
+  const [digitarModelo, setDigitarModelo] = useState(false);
+  const modeloNaLista = modelos.includes(valor.modelo);
+  const usarLista = modelos.length > 0 && !digitarModelo && (!valor.modelo || modeloNaLista);
   const marcaForaDaLista =
     valor.marca && valor.marca !== OUTRA_MARCA && !MARCAS_VEICULO.some((item) => item.nome === valor.marca);
   const corAtual = dadosDaCor(valor.cor);
@@ -24,7 +31,16 @@ export default function CampoVeiculo({ id, valor, onValor, desabilitado = false 
       <div className="field-row">
         <div className="field">
           <label htmlFor={`${id}-marca`}>Marca</label>
-          <select id={`${id}-marca`} value={valor.marca} onChange={(event) => mudar("marca", event.target.value)}>
+          <select
+            id={`${id}-marca`}
+            value={valor.marca}
+            onChange={(event) => {
+              setDigitarModelo(false);
+              const marca = event.target.value;
+              const manter = !valor.modelo || modelosDaMarca(marca).includes(valor.modelo) || !modelos.includes(valor.modelo);
+              onValor({ ...valor, marca, modelo: manter ? valor.modelo : "" });
+            }}
+          >
             <option value="">Selecione</option>
             {MARCAS_VEICULO.map((marca) => (
               <option key={marca.nome} value={marca.nome}>
@@ -37,24 +53,37 @@ export default function CampoVeiculo({ id, valor, onValor, desabilitado = false 
         </div>
         <div className="field">
           <label htmlFor={`${id}-modelo`}>Modelo</label>
-          <input
-            id={`${id}-modelo`}
-            type="text"
-            list={modelos.length ? `${id}-modelos` : undefined}
-            value={valor.modelo}
-            onChange={(event) => mudar("modelo", normalizarNomeVeiculo(event.target.value))}
-            placeholder={modelos.length ? `Ex.: ${modelos[0]}` : "Digite o modelo"}
-            maxLength={TAMANHO_NOME_VEICULO}
-            autoComplete="off"
-            autoCapitalize="words"
-            spellCheck={false}
-          />
-          {modelos.length > 0 && (
-            <datalist id={`${id}-modelos`}>
+          {usarLista ? (
+            <select
+              id={`${id}-modelo`}
+              value={valor.modelo}
+              onChange={(event) => {
+                if (event.target.value === OUTRO_MODELO) {
+                  setDigitarModelo(true);
+                  mudar("modelo", "");
+                } else mudar("modelo", event.target.value);
+              }}
+            >
+              <option value="">Selecione</option>
               {modelos.map((modelo) => (
-                <option key={modelo} value={modelo} />
+                <option key={modelo} value={modelo}>
+                  {modelo}
+                </option>
               ))}
-            </datalist>
+              <option value={OUTRO_MODELO}>Outro modelo</option>
+            </select>
+          ) : (
+            <input
+              id={`${id}-modelo`}
+              type="text"
+              value={valor.modelo}
+              onChange={(event) => mudar("modelo", normalizarNomeVeiculo(event.target.value))}
+              placeholder="Digite o modelo"
+              maxLength={TAMANHO_NOME_VEICULO}
+              autoComplete="off"
+              autoCapitalize="words"
+              spellCheck={false}
+            />
           )}
         </div>
       </div>

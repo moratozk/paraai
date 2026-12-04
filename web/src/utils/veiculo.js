@@ -81,8 +81,8 @@ export const MARCAS_VEICULO = [
   {
     nome: "Volkswagen",
     modelos: [
-      "Amarok", "CrossFox", "Fox", "Fusca", "Gol", "Golf", "Jetta", "Kombi", "Nivus", "Parati",
-      "Polo", "Saveiro", "SpaceFox", "T-Cross", "Taos", "Tera", "Tiguan", "Up!", "Virtus",
+      "Amarok", "CrossFox", "Fox", "Fusca", "Gol", "Golf", "Jetta", "Kombi", "Nivus", "Parati", "Passat",
+      "Polo", "Santana", "Saveiro", "SpaceFox", "T-Cross", "Taos", "Tera", "Tiguan", "Up!", "Virtus",
       "Voyage",
     ],
   },
