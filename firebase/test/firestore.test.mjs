@@ -845,7 +845,9 @@ test('entrada copia modelo e cor do veículo para a vaga; o pátio vê, outro p�
   // Quem vê a vaga não ganha leitura do veículo (que tem o saldo). A
   // administração só lê enquanto o carro está num pátio, para poder
   // registrar a saída dele (ver "administração libera a vaga").
-  await assertFails(getDoc(ref('operador-a', 'veiculos/XYZ1234')));
+  // O dono do pátio também, só enquanto o carro está no pátio dele.
+  await assertSucceeds(getDoc(ref('operador-a', 'veiculos/XYZ1234')));
+  await assertFails(getDoc(ref('operador-b', 'veiculos/XYZ1234')));
   await assertSucceeds(getDoc(ref('admin', 'veiculos/XYZ1234')));
 });
 
@@ -1455,7 +1457,7 @@ test('administração libera a vaga: estadia encerrada sem cobrança, com recibo
 });
 
 test('saída pela administração: só admin, sem cobrar, sem mexer no saldo e nunca pela metade', async () => {
-  for (const uid of ['operador-a', 'motorista-a', 'totem-a']) {
+  for (const uid of ['operador-b', 'motorista-a', 'totem-a']) {
     await assertFails(loteSaidaAdmin(uid).commit());
   }
   await assertFails(loteSaidaAdmin('admin', { valorCobrado: 5 }).commit());
@@ -1474,4 +1476,18 @@ test('saída pela administração: só admin, sem cobrar, sem mexer no saldo e n
   // Depois de liberada, não se repete.
   await assertSucceeds(loteSaidaAdmin().commit());
   await assertFails(loteSaidaAdmin().commit());
+});
+
+test('dono do pátio libera a vaga do próprio pátio, como a administração', async () => {
+  await assertSucceeds(getDoc(ref('operador-a', 'veiculos/ABC1D23')));
+  await assertFails(getDoc(ref('operador-b', 'veiculos/ABC1D23')));
+  // Carro fora de pátio: o dono não lê (o veículo tem o saldo).
+  await assertFails(getDoc(ref('operador-a', 'veiculos/XYZ1234')));
+  await assertFails(loteSaidaAdmin('operador-a', { valorCobrado: 5 }).commit());
+  await assertFails(loteSaidaAdmin('operador-a', { liberadoPor: 'admin' }).commit());
+  await assertSucceeds(loteSaidaAdmin('operador-a').commit());
+  const r = (await getDoc(ref('motorista-a', `historico/ABC1D23_${entrada}`))).data();
+  assert.equal(r.liberadoPor, 'operador-a');
+  assert.equal(r.valorCobrado, 0);
+  assert.equal((await getDoc(ref('motorista-a', 'veiculos/ABC1D23'))).data().saldo, 100);
 });

@@ -236,6 +236,23 @@
 .mapa-editor-placa { margin: 0; }
 .mapa-editor-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; }
 .mapa-editor-erro, .mapa-editor-nota { grid-column: 1 / -1; margin: 0; }
+/* Saída à mão de um carro que não passou pelo totem. */
+.mapa-editor-saida { grid-column: 1 / -1; display: flex; justify-content: flex-start; }
+.mapa-saida-confirmar {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 460px;
+  padding: 0.9rem;
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+  background: var(--bg-solid);
+}
+.mapa-saida-confirmar strong { color: var(--text-primary); font-size: var(--t-apoio); }
+.mapa-saida-confirmar p { margin: 0; color: var(--text-secondary); font-size: var(--t-legenda); line-height: 1.45; }
+.mapa-saida-confirmar .error-text { color: var(--danger); }
+.mapa-saida-acoes { display: flex; gap: 0.5rem; }
+.mapa-saida-acoes .btn { flex: 1; padding-inline: 0.75rem; }
 
 /* Celular: uma coluna por vaga da fileira, sem o asfalto vazio das dez
    colunas do computador no fim da rolagem. */
@@ -248,7 +265,8 @@
   .mapa-vaga-editor { grid-template-columns: 1fr; align-items: stretch; }
   .mapa-editor-acoes { justify-content: stretch; }
   .mapa-editor-acoes .btn { flex: 1; }
-  .mapa-editor-erro, .mapa-editor-nota { grid-column: auto; }
+  .mapa-editor-erro, .mapa-editor-nota, .mapa-editor-saida { grid-column: auto; }
+  .mapa-editor-saida .btn { flex: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -222,7 +222,8 @@ service cloud.firestore {
     // saldo do motorista não muda.
     function saidaAdministrativaValida(placa) {
       let caminho = /databases/$(database)/documents/historico/$(placa + '_' + string(resource.data.get('horaEntrada', 0)));
-      return adminDoSistema()
+      return (adminDoSistema()
+          || donoDoEstacionamento(resource.data.get('estacionamentoId', '')))
         && resource.data.vagaAtual is int
         && resource.data.vagaAtual > 0
         && request.resource.data.vagaAtual == 0
@@ -242,7 +243,7 @@ service cloud.firestore {
       let antes = get(/databases/$(database)/documents/veiculos/$(dados.placa)).data;
       let depois = getAfter(/databases/$(database)/documents/veiculos/$(dados.placa)).data;
       let vagaDepois = getAfter(/databases/$(database)/documents/estacionamentos/$(dados.estacionamentoId)/vagas/$(string(dados.vaga))).data;
-      return adminDoSistema()
+      return (adminDoSistema() || donoDoEstacionamento(dados.estacionamentoId))
         && dados.keys().hasOnly(['placa', 'vaga', 'entrada', 'saida',
           'duracaoMinutos', 'valorCobrado', 'valorPendente', 'tarifaHora',
           'estacionamentoId', 'origem', 'liberadoPor'])
@@ -715,9 +716,9 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'ocupada', 'placa', 'origemOcupacao', 'leituraValida', 'modelo', 'cor'
           ]);
-        // Saída pela administração: só libera a vaga, no mesmo lote que
-        // encerra a estadia do carro que está nela.
-        allow update: if adminDoSistema()
+        // Saída pela administração ou pelo dono do pátio: só libera a vaga,
+        // no mesmo lote que encerra a estadia do carro que está nela.
+        allow update: if (adminDoSistema() || donoDoEstacionamento(estId))
           && resource.data.get('placa', '') != ''
           && request.resource.data.placa == ''
           && dadosVagaValidos(request.resource.data)
@@ -1020,7 +1021,10 @@ service cloud.firestore {
         || (signedIn() && resource.data.ownerUid == request.auth.uid)
         || (signedIn() && veiculoSemDono())
         // A administração lê a estadia aberta para registrar a saída.
-        || (adminDoSistema() && resource.data.get('vagaAtual', 0) != 0);
+        || (adminDoSistema() && resource.data.get('vagaAtual', 0) != 0)
+        // O dono do pátio também, só enquanto o carro está no pátio dele.
+        || (resource.data.get('vagaAtual', 0) != 0
+          && donoDoEstacionamento(resource.data.get('estacionamentoId', '')));
       allow create: if (totemCadastrado()
           && veiculoInicialDoTotemValido(request.resource.data))
         || (signedIn()

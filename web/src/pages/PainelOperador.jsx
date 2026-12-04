@@ -414,7 +414,7 @@ export default function PainelOperador() {
         </div>
       </div>
 
-      <MapaVagas vagas={vagas} nomeEstacionamento={estacionamento?.nome} />
+      <MapaVagas vagas={vagas} nomeEstacionamento={estacionamento?.nome} estId={estId} />
 
       <div className="dashboard-grid painel-graficos">
         {/* ---------- Gráfico ---------- */}
