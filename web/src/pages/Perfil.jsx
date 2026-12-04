@@ -252,6 +252,59 @@ export default function Perfil() {
   }
 
 
+
+  // Com placa, fica na coluna da direita, embaixo do extrato, para as duas
+  // colunas terem alturas parecidas no computador.
+  const cartaoVagaEspecial = (
+        <div className="card vehicle-card">
+          <h2>Vaga especial</h2>
+          {direitoEdicao === null ? (
+            <>
+              <div className="info-row">
+                <span className="label">Direito declarado</span>
+                <span>{rotuloDireito(userData?.vagaEspecial)}</span>
+              </div>
+              <p className="muted-note">
+                Com um direito declarado, o totem escolhe para você uma vaga do
+                seu tipo quando houver, e o app libera a reserva dessas vagas.
+              </p>
+              <button
+                type="button"
+                className="btn btn-outline btn-block"
+                onClick={() => {
+                  setDireitoEdicao(userData?.vagaEspecial || "");
+                  setDeclarouDireito(Boolean(userData?.vagaEspecial));
+                }}
+              >
+                Alterar
+              </button>
+            </>
+          ) : (
+            <form onSubmit={salvarDireito}>
+              <CampoDireitoVaga
+                id="direitoVaga"
+                valor={direitoEdicao}
+                onValor={setDireitoEdicao}
+                declarado={declarouDireito}
+                onDeclarado={setDeclarouDireito}
+              />
+              <div className="acoes-form">
+                <button type="submit" className="btn btn-primary" disabled={salvandoDireito}>
+                  {salvandoDireito ? "Salvando..." : "Salvar"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  disabled={salvandoDireito}
+                  onClick={() => setDireitoEdicao(null)}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+  );
   return (
     <main className="page container">
       <div className="page-header">
@@ -615,59 +668,13 @@ export default function Perfil() {
           </div>
         )}
 
-        <div className="card vehicle-card">
-          <h2>Vaga especial</h2>
-          {direitoEdicao === null ? (
-            <>
-              <div className="info-row">
-                <span className="label">Direito declarado</span>
-                <span>{rotuloDireito(userData?.vagaEspecial)}</span>
-              </div>
-              <p className="muted-note">
-                Com um direito declarado, o totem escolhe para você uma vaga do
-                seu tipo quando houver, e o app libera a reserva dessas vagas.
-              </p>
-              <button
-                type="button"
-                className="btn btn-outline btn-block"
-                onClick={() => {
-                  setDireitoEdicao(userData?.vagaEspecial || "");
-                  setDeclarouDireito(Boolean(userData?.vagaEspecial));
-                }}
-              >
-                Alterar
-              </button>
-            </>
-          ) : (
-            <form onSubmit={salvarDireito}>
-              <CampoDireitoVaga
-                id="direitoVaga"
-                valor={direitoEdicao}
-                onValor={setDireitoEdicao}
-                declarado={declarouDireito}
-                onDeclarado={setDeclarouDireito}
-              />
-              <div className="acoes-form">
-                <button type="submit" className="btn btn-primary" disabled={salvandoDireito}>
-                  {salvandoDireito ? "Salvando..." : "Salvar"}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  disabled={salvandoDireito}
-                  onClick={() => setDireitoEdicao(null)}
-                >
-                  Cancelar
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
+        {!placa && cartaoVagaEspecial}
         </div>
 
         {placa && (
           <div className="perfil-coluna">
             <ExtratoCarteira uid={user?.uid} placa={placa} saldo={veiculo?.saldo} />
+            {cartaoVagaEspecial}
           </div>
         )}
         </div>
